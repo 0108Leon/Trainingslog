@@ -546,9 +546,26 @@ function openSheet(id,c){const x=exById(id);if(!x)return;cur=x;ctx=c||null;const
   $('#f-kg').value=nf.format(l?l.kg:20);$('#f-sets').value=l?l.sets:3;$('#f-reps').value=l?l.reps:10;
   const h=$('#sh-hint');h.classList.remove('err');
   h.textContent=(ctx&&ctx.t?`Ziel: ${ctx.t}. `:'')+(l?`Letztes Mal (${rel(l.date)}): ${kg(l.kg)} · ${l.sets}×${l.reps} · Bestwert ${kg(best)}`:'Erster Eintrag für diese Übung – stell die Werte ein und speichere.');
-  $('#scrim').classList.add('open')}
-const closeSheet=()=>$('#scrim').classList.remove('open');
-function setView(v){view=v;planDay=null;planEdit=false;planEditDay=null;render();window.scrollTo(0,0)}
+  $('#scrim').classList.add('open');depth++;H.push()}
+
+/* Navigation mit Verlauf: Zurück-Taste (Android) und Wischen (iPhone) gehen einen Schritt zurück */
+const sheetOpen=()=>$('#scrim').classList.contains('open');
+const hideSheet=()=>$('#scrim').classList.remove('open');
+let depth=0;
+const snap=()=>({v:view,pd:planDay,pe:planEdit,ped:planEditDay,sh:sheetOpen(),d:depth,y:0});
+const H={push(){try{history.replaceState({...(history.state||{}),y:window.scrollY},'');history.pushState(snap(),'')}catch(e){}},
+  replace(){try{history.replaceState(snap(),'')}catch(e){}}};
+function go(fn){fn();depth++;H.push();render();window.scrollTo(0,0)}
+function back(){if(depth>0){history.back();return}hideSheet();planDay=planEditDay=null;planEdit=false;view='plan';H.replace();render()}
+const closeSheet=()=>{if(sheetOpen())back()};
+function setView(v){hideSheet();
+  if(v==='plan'&&depth>0){history.go(-depth);return}
+  const fn=()=>{view=v;planDay=null;planEdit=false;planEditDay=null};
+  if(v==='plan'||(depth>0&&view!=='plan')){fn();H.replace();render();window.scrollTo(0,0)}else go(fn)}
+window.addEventListener('popstate',e=>{const s=e.state;
+  if(!s){view='plan';planDay=planEditDay=null;planEdit=false;depth=0}else{view=s.v||'plan';planDay=s.pd||null;planEdit=!!s.pe;planEditDay=s.ped||null;depth=s.d||0}
+  if(!s||!s.sh)hideSheet();
+  render();const y=s&&s.y||0;requestAnimationFrame(()=>window.scrollTo(0,y))});
 function planChanged(){save();render()}
 function celebrate(before){const st=streak();
   if(!before.wk&&wkOk(curWk()))toast(`Woche komplett! ${st.s>1?'Serie: '+wochen(st.s)+'.':'Deine Serie startet.'}`);
@@ -573,12 +590,12 @@ document.addEventListener('click',ev=>{
   else if(d.metric){metric=d.metric;renderHist()}
   else if(d.hide){const x=exById(d.hide);x.hidden=!x.hidden;save();render()}
   else if(d.rm){db.exercises=db.exercises.filter(x=>x.id!==d.rm);save();render()}
-  else if(d.pday){planDay=d.pday;render();window.scrollTo(0,0)}
+  else if(d.pday)go(()=>{planDay=d.pday})
   else if(d.pex){const day=dayById(planDay),it=day.items.find(i=>i.ex===d.pex);openSheet(d.pex,{day:day.id,t:it&&it.t})}
   else if(d.ck){const day=dayById(planDay),wk=curWk(),before={day:prog(day).ok?null:day.id,wk:wkOk(wk)};
     const c=db.checks[wk]||(db.checks[wk]={}),l=c[day.id]||(c[day.id]=[]),i=l.indexOf(d.ck);
     if(i>=0)l.splice(i,1);else l.push(d.ck);planChanged();if(i<0)celebrate(before)}
-  else if(d.edday){planEditDay=d.edday;exq='';render();window.scrollTo(0,0)}
+  else if(d.edday)go(()=>{planEditDay=d.edday;exq=''})
   else if(d.delday){if(!confirmTap(t))return;db.plan.days=db.plan.days.filter(x=>x.id!==d.delday);planChanged();toast('Trainingstag gelöscht')}
   else if(d.mv){const[i,dir]=d.mv.split('|').map(Number),it=dayById(planEditDay).items;const j=i+dir;if(j<0||j>=it.length)return;[it[i],it[j]]=[it[j],it[i]];planChanged()}
   else if(d.rmi){dayById(planEditDay).items.splice(Number(d.rmi),1);planChanged()}
@@ -591,17 +608,17 @@ const AB=window.AndroidBridge;
 function dl(name,text,type){if(AB){AB.saveFile(name,text,type);msg(`Wähle aus, wo „${name}“ gespeichert werden soll.`);return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg(`„${name}“ wird gespeichert. Falls nichts passiert: „Backup kopieren“ nutzen.`)}catch(e){msg('Speichern ist hier nicht möglich – nutze „Backup kopieren“.')}}
 function act(a,t){
   if(a==='close')closeSheet();
-  else if(a==='to-hist'){histEx=cur.id;closeSheet();setView('hist')}
+  else if(a==='to-hist'){histEx=cur.id;hideSheet();view='hist';planDay=planEditDay=null;planEdit=false;H.replace();render();window.scrollTo(0,0)}
   else if(a==='clear-demo'){db.entries=db.entries.filter(e=>!e.demo);save();render();toast('Beispieldaten gelöscht – viel Spaß beim Training!')}
-  else if(a==='plan-back'){planDay=null;render()}
-  else if(a==='edit-plan'){planEdit=true;planDay=null;render();window.scrollTo(0,0)}
-  else if(a==='edit-done'){planEdit=false;render();window.scrollTo(0,0)}
-  else if(a==='edday-done'){planEditDay=null;exq='';render();window.scrollTo(0,0)}
+  else if(a==='plan-back')back();
+  else if(a==='edit-plan')go(()=>{planEdit=true;planDay=null});
+  else if(a==='edit-done')back();
+  else if(a==='edday-done'){exq='';back()}
   else if(a==='add-day'){if(db.plan.days.length>=7)return;const used=new Set(db.plan.days.map(d=>d.wd));let wd=[0,2,4,6,1,3,5].find(w=>!used.has(w));if(wd===undefined)wd=0;
-    const d={id:'d'+uid(),wd,name:`Training ${db.plan.days.length+1}`,focus:'',items:[]};db.plan.days.push(d);planEdit=true;planEditDay=d.id;exq='';planChanged();window.scrollTo(0,0)}
+    const d={id:'d'+uid(),wd,name:`Training ${db.plan.days.length+1}`,focus:'',items:[]};db.plan.days.push(d);save();go(()=>{planEdit=true;planEditDay=d.id;exq=''})}
   else if(a==='reset-plan'){if(t.dataset.confirm&&!confirmTap(t))return;db.plan=PLAN0();
     for(const d of db.plan.days)for(const it of d.items){const x=exById(it.ex);if(x)x.hidden=false}
-    planEdit=false;planChanged();toast('Vorschlag geladen: 4 Tage Oberkörper/Unterkörper')}
+    save();if(planEdit)back();else render();toast('Vorschlag geladen: 4 Tage Oberkörper/Unterkörper')}
   else if(a==='csv'){const rows=[['Datum','Übung','Muskelgruppe','Sätze','Wiederholungen','Gewicht (kg)','Volumen (kg)','Trainingstag']];
     for(const e of db.entries.slice().sort(byTime)){const x=exOr(e.ex),d=e.plan&&dayById(e.plan);rows.push([e.date,x.name,x.group,e.sets,e.reps,nf.format(e.kg),nf.format(e.sets*e.reps*e.kg),d?d.name:''])}
     dl(`training-${today()}.csv`,'﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\r\n'),'text/csv')}
@@ -614,7 +631,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();
     if(!(k>=0)||!(s>0)||!(r>0)){const h=$('#sh-hint');h.textContent='Bitte Gewicht, Sätze und Wiederholungen als Zahl eingeben.';h.classList.add('err');return}
     const prev=bestOf(cur.id),e={id:uid(),ex:cur.id,date:ctx?today():logDate,sets:s,reps:r,kg:k,ts:Date.now()};
     let before=null;if(ctx){const day=dayById(ctx.day);e.plan=ctx.day;e.wk=curWk();before={day:prog(day).ok?null:day.id,wk:wkOk(curWk())}}
-    db.entries.push(e);save();closeSheet();render();
+    db.entries.push(e);save();render();closeSheet();
     toast(prev&&k>prev?`Neuer Bestwert: ${cur.name} mit ${kg(k)}!`:`${cur.name}: ${kg(k)} · ${s}×${r} gespeichert`);
     if(before)celebrate(before)}
   else if(ev.target.id==='newex'){const name=$('#nx-name').value.trim();if(!name)return;
@@ -638,9 +655,14 @@ document.addEventListener('change',async ev=>{
       db=migrate(d);save();planDay=planEditDay=null;planEdit=false;render();msg(`Backup geladen: ${d.entries.length} Einträge.`)}catch(e){msg('Diese Datei ist kein gültiges Backup.')}}});
 
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()});
-window.appBack=()=>{if($('#scrim').classList.contains('open')){closeSheet();return true}
-  if(planEditDay){planEditDay=null;render();return true}if(planEdit){planEdit=false;render();return true}if(planDay){planDay=null;render();return true}
-  if(view!=='plan'){setView('plan');return true}return false};
+window.appBack=()=>{if(depth>0||sheetOpen()){back();return true}return false};
+/* iPhone-App vom Home-Bildschirm: vom linken Rand nach rechts wischen = zurück */
+if(navigator.standalone){let sx=null,sy=0;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX<30?t.clientX:null;sy=t.clientY},{passive:true});
+  document.addEventListener('touchmove',e=>{if(sx===null)return;const t=e.touches[0];if(Math.abs(t.clientY-sy)>45){sx=null;return}if(t.clientX-sx>70){sx=null;if(depth>0||sheetOpen())back()}},{passive:true});
+  document.addEventListener('touchend',()=>{sx=null},{passive:true})}
+try{history.scrollRestoration='manual'}catch(e){}
+{const s=history.state;if(s&&typeof s.d==='number'){view=s.v||'plan';planDay=s.pd||null;planEdit=!!s.pe;planEditDay=s.ped||null;depth=s.d}H.replace()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 render();
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
