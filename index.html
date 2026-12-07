@@ -65,10 +65,10 @@ input[type=date],input[type=text],input[type=search],select{font-size:16px;min-h
 .icon-btn{width:44px;height:44px;flex:none;border:0;background:none;border-radius:10px;color:var(--mut);display:grid;place-items:center;cursor:pointer}
 .empty{padding:22px 18px;color:var(--mut);text-align:center;border:1.5px dashed var(--line);border-radius:14px}
 .note{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);background:color-mix(in oklab,var(--acc) 9%,var(--card));border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;font-size:15px;margin-top:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--btn);color:#fff;font-weight:600;cursor:pointer;text-align:center;transition:filter .12s}
-.btn:active{filter:brightness(.9)}
-.btn.soft{background:var(--line);background:color-mix(in oklab,var(--acc) 15%,var(--card));color:var(--acc)}
-.btn.warn,.btn.red{background:var(--pri);color:var(--onpri)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;text-align:center;transition:filter .12s;box-shadow:0 1px 2px rgb(0 0 0/.06)}
+.btn:active{filter:brightness(.93)}
+.btn.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.btn.warn{background:var(--btn);border-color:var(--btn);color:#fff}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px;flex:none}
 .btn:disabled{opacity:.45;cursor:default}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -106,7 +106,8 @@ nav button[aria-current=page]::before{content:'';position:absolute;top:0;left:28
 .fig{position:relative;height:290px;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .ax{fill:var(--mut);font:12px Barlow,system-ui,sans-serif}.gl{stroke:var(--line)}
-.ln{fill:none;stroke:var(--g);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ln{fill:none;stroke:var(--g);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.area{fill:url(#ag)}.ag0{stop-color:var(--g);stop-opacity:.38}.ag1{stop-color:var(--g);stop-opacity:0}
 .pt{fill:var(--g);stroke:var(--card);stroke-width:2}.xh{stroke:var(--mut);stroke-dasharray:3 3}
 .tip{position:absolute;z-index:2;pointer-events:none;display:none;background:var(--pri);color:var(--onpri);padding:6px 10px;border-radius:8px;font-size:13px;line-height:1.35;white-space:nowrap}
 .tbl{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
@@ -123,7 +124,7 @@ fieldset{border:0;margin:0;padding:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:10px;max-width:calc(100% - 32px);background:var(--pri);color:var(--onpri);padding:8px 8px 8px 16px;border-radius:12px;font-weight:500;box-shadow:0 8px 28px rgb(0 0 0/.25)}
 .toast.show{display:flex}
-.toast button{background:var(--btn);border:0;color:#fff;font-weight:700;min-height:38px;padding:0 12px;border-radius:10px;cursor:pointer}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:40px;padding:0 10px;cursor:pointer}
 /* Programm */
 .streak{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:14px}
 .fl{width:58px;height:58px;flex:none}
@@ -190,8 +191,8 @@ fieldset{border:0;margin:0;padding:0}
       </label>
     </div>
     <p class="hint" id="sh-hint"></p>
-    <div class="actions"><button type="button" class="btn soft" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div>
-    <button type="button" class="btn soft" style="width:100%;margin-top:10px" data-act="to-hist">Verlauf dieser Übung ansehen</button>
+    <div class="actions"><button type="button" class="btn" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div>
+    <button type="button" class="btn" style="width:100%;margin-top:10px" data-act="to-hist">Verlauf dieser Übung ansehen</button>
   </form>
 </div>
 
@@ -378,7 +379,7 @@ function renderPlan(){
   let h=`<div class="streak${st.s?'':' off'}">${FLAME}<span class="big">${st.s}</span><div><b>${esc(title)}</b><span class="sub">${esc(sub)}</span></div></div>`;
   h+=`<div class="wkhead"><h2>Diese Woche</h2><span class="sub">${esc(fmtD(wk,{day:'numeric',month:'short'}))} – ${esc(fmtD(addD(wk,6),{day:'numeric',month:'short'}))} · ${k}/${n}</span></div>`;
   h+=n?`<div class="days">${days.map(d=>{const p=prog(d,wk);return `<button class="day${p.ok?' ok':''}${d.wd===tdw&&!p.ok?' today':''}" data-pday="${esc(d.id)}">${p.ok?`<span class="done" aria-label="geschafft">${CHECK}</span>`:d.wd===tdw?'<span class="tag">Heute</span>':''}<span class="wd">${WS[d.wd]||''}</span><b>${esc(d.name)}</b><span class="foc">${esc(d.focus||'')}</span><span class="bar"><i style="width:${p.n?Math.round(p.k/p.n*100):0}%"></i></span><span class="cnt">${p.k} von ${p.n} Übungen</span></button>`}).join('')}</div>`
-    :`<div class="empty">Noch kein Trainingsprogramm.<div class="btnrow" style="justify-content:center"><button class="btn pri" data-act="add-day">Trainingstag anlegen</button><button class="btn" data-act="reset-plan">Vorschlag laden</button></div></div>`;
+    :`<div class="empty">Noch kein Trainingsprogramm.<div class="btnrow" style="justify-content:center"><button class="btn" data-act="add-day">Trainingstag anlegen</button><button class="btn" data-act="reset-plan">Vorschlag laden</button></div></div>`;
   h+=`<div class="btnrow"><button class="btn" data-act="edit-plan">Programm bearbeiten</button></div><p class="sub">Jeder Trainingstag zählt als ein Training pro Woche. Die Woche läuft von Montag bis Sonntag; montags startet alles frisch.</p>`;
   el.innerHTML=h}
 
@@ -397,13 +398,13 @@ function renderPlanEditor(el){
   const days=sortedDays();
   el.innerHTML=`<button class="back" data-act="edit-done">‹ Fertig</button><h2 style="margin-top:6px">Programm bearbeiten</h2>
   <p class="sub" style="margin-top:-6px">So viele Trainingstage du anlegst, so oft trainierst du pro Woche.</p>
-  ${days.length?`<div class="rows">${days.map(d=>`<div class="row"><span class="num" style="width:44px;text-align:center">${WS[d.wd]||''}</span><span class="txt"><b>${esc(d.name)}</b><span class="sub">${d.items.length} Übungen</span></span><button class="btn sm soft" data-edday="${esc(d.id)}">Bearbeiten</button><button class="btn sm soft" data-delday="${esc(d.id)}" data-confirm="Sicher?">Löschen</button></div>`).join('')}</div>`:'<div class="empty">Noch keine Trainingstage.</div>'}
-  <div class="btnrow"><button class="btn pri" data-act="add-day"${days.length>=7?' disabled':''}>+ Trainingstag</button><button class="btn" data-act="reset-plan" data-confirm="Vorschlag wirklich laden? Nochmal tippen">Vorschlag wiederherstellen</button></div>
+  ${days.length?`<div class="rows">${days.map(d=>`<div class="row"><span class="num" style="width:44px;text-align:center">${WS[d.wd]||''}</span><span class="txt"><b>${esc(d.name)}</b><span class="sub">${d.items.length} Übungen</span></span><button class="btn sm" data-edday="${esc(d.id)}">Bearbeiten</button><button class="btn sm" data-delday="${esc(d.id)}" data-confirm="Sicher?">Löschen</button></div>`).join('')}</div>`:'<div class="empty">Noch keine Trainingstage.</div>'}
+  <div class="btnrow"><button class="btn" data-act="add-day"${days.length>=7?' disabled':''}>+ Trainingstag</button><button class="btn" data-act="reset-plan" data-confirm="Vorschlag wirklich laden? Nochmal tippen">Vorschlag wiederherstellen</button></div>
   <p class="sub">„Vorschlag wiederherstellen“ ersetzt dein Programm durch den 4-Tage-Plan (Oberkörper/Unterkörper). Deine Einträge bleiben erhalten.</p>`}
 
 function exListHTML(){const q=exq.trim().toLowerCase(),d=dayById(planEditDay),inDay=new Set(d.items.map(i=>i.ex));
   const list=db.exercises.filter(x=>!q||x.name.toLowerCase().includes(q)||x.group.toLowerCase().includes(q));
-  return list.length?byGroup(list).map(([g,l])=>`<div class="gh" style="${gv(g)}"><i></i>${esc(g)}</div><div class="rows">${l.map(x=>`<div class="row"><span class="mini" style="${gv(x.group)}">${pic(x.icon)}</span><span class="txt"><b>${esc(x.name)}</b>${x.hidden?'<span class="sub">ausgeblendet</span>':''}</span><button class="btn sm soft" data-addex="${esc(x.id)}">${inDay.has(x.id)?'Nochmal':'Hinzufügen'}</button></div>`).join('')}</div>`).join(''):'<div class="empty">Keine Übung gefunden – leg sie unter „Übungen“ an.</div>'}
+  return list.length?byGroup(list).map(([g,l])=>`<div class="gh" style="${gv(g)}"><i></i>${esc(g)}</div><div class="rows">${l.map(x=>`<div class="row"><span class="mini" style="${gv(x.group)}">${pic(x.icon)}</span><span class="txt"><b>${esc(x.name)}</b>${x.hidden?'<span class="sub">ausgeblendet</span>':''}</span><button class="btn sm" data-addex="${esc(x.id)}">${inDay.has(x.id)?'Nochmal':'Hinzufügen'}</button></div>`).join('')}</div>`).join(''):'<div class="empty">Keine Übung gefunden – leg sie unter „Übungen“ an.</div>'}
 
 function renderDayEditor(el){
   const d=dayById(planEditDay);
@@ -466,6 +467,14 @@ function renderHist(){
   </tbody></table></div>`:`<div class="empty">Keine Einträge in diesem Zeitraum.</div>`}`;
   chart(days,metric,fv)}
 
+/* Weiche Linie ohne Überschwingen (monotone kubische Interpolation, Fritsch–Carlson) */
+function curve(p){const n=p.length,f=v=>v.toFixed(1);if(n<3)return p.map((q,i)=>(i?'L':'M')+f(q.x)+','+f(q.y)).join('');
+  const m=[],t=[];for(let i=0;i<n-1;i++)m.push((p[i+1].y-p[i].y)/((p[i+1].x-p[i].x)||1));
+  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],s=a*a+b*b;if(s>9){const k=3/Math.sqrt(s);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  let d='M'+f(p[0].x)+','+f(p[0].y);
+  for(let i=0;i<n-1;i++){const dx=(p[i+1].x-p[i].x)/3;d+=`C${f(p[i].x+dx)},${f(p[i].y+t[i]*dx)} ${f(p[i+1].x-dx)},${f(p[i+1].y-t[i+1]*dx)} ${f(p[i+1].x)},${f(p[i+1].y)}`}
+  return d}
 function chart(days,key,fv){
   const s=$('#chart'),tip=$('#tip');let pts=[];
   const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;pts=[];
@@ -477,13 +486,16 @@ function chart(days,key,fv){
     const raw=(y1-y0)/(narrow?3:4),p10=10**Math.floor(Math.log10(raw)),m=raw/p10,st=(m<1.5?1:m<3?2:m<4?2.5:m<7?5:10)*p10;
     const X=t=>L+(t-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
     let g='';
-    for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${nfG.format(v)}</text>`;
+    for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${(Number.isInteger(Math.round(v*100)/100)?nfG:nf).format(Math.round(v*100)/100)}</text>`;
     if(x1-x0<45*864e5){const ds2=[days[0],days[days.length-1]];if(days.length===1)ds2.pop();ds2.forEach((d,i)=>g+=`<text class="ax" x="${X(pd(d.date).getTime())}" y="${H-10}" text-anchor="${days.length===1?'middle':i?'end':'start'}">${esc(fmtD(d.date,{day:'numeric',month:'short'}))}</text>`)}
     else{const ms=[];const d=new Date(x0);d.setDate(1);d.setMonth(d.getMonth()+1);for(;d.getTime()<=x1;d.setMonth(d.getMonth()+1))ms.push(new Date(d));
       const k=Math.ceil(ms.length/(narrow?4:8));ms.forEach((d,i)=>{if(i%k)return;const x=X(d.getTime());g+=`<line class="gl" x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+5}"/><text class="ax" x="${x}" y="${H-10}" text-anchor="middle">${d.toLocaleDateString('de-DE',{month:'short'})}${d.getMonth()===0?' '+String(d.getFullYear()).slice(2):''}</text>`})}
     g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}"/>`;
     pts=days.map((d,i)=>({x:X(xs[i]),y:Y(ys[i]),d}));
-    g+=`<path class="ln" d="${pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+','+p.y.toFixed(1)).join('')}"/>`;
+    const line=curve(pts),top=Math.min(...pts.map(p=>p.y));
+    g+=`<defs><linearGradient id="ag" gradientUnits="userSpaceOnUse" x1="0" y1="${top}" x2="0" y2="${H-B}"><stop offset="0" class="ag0"/><stop offset="1" class="ag1"/></linearGradient></defs>`;
+    if(pts.length>1)g+=`<path class="area" d="${line}L${pts[pts.length-1].x.toFixed(1)},${H-B}L${pts[0].x.toFixed(1)},${H-B}Z"/>`;
+    g+=`<path class="ln" d="${line}"/>`;
     if(pts.length<=80)g+=pts.map(p=>`<circle class="pt" cx="${p.x}" cy="${p.y}" r="4"/>`).join('');
     g+=`<line class="xh" id="xh" y1="${T}" y2="${H-B}" visibility="hidden"/><circle class="pt" id="xp" r="6" visibility="hidden"/>`;
     s.innerHTML=g;tip.style.display='none'};
@@ -499,7 +511,7 @@ function chart(days,key,fv){
 /* ---------- Übungen & Daten ---------- */
 function renderData(){
   const cnt=id=>db.entries.filter(e=>e.ex===id).length;
-  const rows=l=>`<div class="rows">${l.map(x=>{const n=cnt(x.id);return `<div class="row${x.hidden?' off':''}"><span class="mini" style="${gv(x.group)}">${pic(x.icon)}</span><span class="txt"><b>${esc(x.name)}</b><span class="sub">${esc(x.group)} · ${n} ${n===1?'Eintrag':'Einträge'}</span></span>${x.custom&&!n?`<button class="icon-btn" data-rm="${esc(x.id)}" aria-label="${esc(x.name)} löschen">${TRASH}</button>`:''}<button class="btn sm soft" data-hide="${esc(x.id)}">${x.hidden?'Einblenden':'Ausblenden'}</button></div>`}).join('')}</div>`;
+  const rows=l=>`<div class="rows">${l.map(x=>{const n=cnt(x.id);return `<div class="row${x.hidden?' off':''}"><span class="mini" style="${gv(x.group)}">${pic(x.icon)}</span><span class="txt"><b>${esc(x.name)}</b><span class="sub">${esc(x.group)} · ${n} ${n===1?'Eintrag':'Einträge'}</span></span>${x.custom&&!n?`<button class="icon-btn" data-rm="${esc(x.id)}" aria-label="${esc(x.name)} löschen">${TRASH}</button>`:''}<button class="btn sm" data-hide="${esc(x.id)}">${x.hidden?'Einblenden':'Ausblenden'}</button></div>`}).join('')}</div>`;
   const vis=db.exercises.filter(x=>!x.hidden),hid=db.exercises.filter(x=>x.hidden);
   $('#v-data').innerHTML=`<h2>Im Training</h2><p class="sub">Diese Übungen siehst du im Reiter „Training“. Ausblenden behält den Verlauf.</p>
   ${byGroup(vis).map(([g,l])=>`<div class="gh" style="${gv(g)}"><i></i>${esc(g)}</div>${rows(l)}`).join('')||'<div class="empty">Keine Übungen eingeblendet.</div>'}
@@ -509,7 +521,7 @@ function renderData(){
   <form class="form" id="newex"><label><span>Name</span><input type="text" id="nx-name" required maxlength="40" placeholder="z. B. Hackenschmidt" autocomplete="off"></label>
   <label><span>Muskelgruppe</span><select id="nx-grp">${GO.map(g=>`<option>${g}</option>`).join('')}</select></label>
   <fieldset><legend>Piktogramm</legend><div class="picker">${Object.keys(P).map(k=>`<label title="${PN[k]||k}"><input type="radio" name="nx-icon" value="${k}"${k==='kurzhantel'?' checked':''}>${pic(k)}<span class="vh">${PN[k]||k}</span></label>`).join('')}</div></fieldset>
-  <button class="btn pri">Übung hinzufügen</button></form>
+  <button class="btn">Übung hinzufügen</button></form>
   <h2>Daten sichern</h2><p class="sub">Alle Einträge liegen nur auf diesem Gerät. Speichere ab und zu ein Backup, z. B. in Google Drive oder iCloud – damit kannst du auch aufs neue Handy umziehen.</p>
   <div class="btnrow"><button class="btn" data-act="csv">Als CSV (Excel)</button><button class="btn" data-act="json">Backup speichern</button><label class="btn">Backup laden<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn" data-act="copy">Backup kopieren</button></div>
   <p class="sub" id="dmsg" role="status"></p>
