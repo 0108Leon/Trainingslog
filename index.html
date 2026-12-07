@@ -22,7 +22,7 @@
    PICTURE: der Wochenplan mit vier Tageskarten, darunter das Übungsraster mit Piktogrammen.
    COLOUR and TYPE: Kreideweiß / Gummiboden-Graphit, Bumper-Rot als Akzent; Barlow Condensed + Barlow.
    LAYOUT: eine Spalte, Navigation unten in Daumenreichweite. */
-:root{color-scheme:light;--bg:#f3f2ee;--card:#fff;--ink:#15171a;--mut:#5d6269;--line:#dcdad3;--acc:#d4372a;--pri:#15171a;--onpri:#fff}
+:root{color-scheme:light;--btn:#d4372a;--bg:#f3f2ee;--card:#fff;--ink:#15171a;--mut:#5d6269;--line:#dcdad3;--acc:#d4372a;--pri:#15171a;--onpri:#fff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111315;--card:#1b1e22;--ink:#eeece6;--mut:#9ba1a8;--line:#2d3137;--acc:#ff5a47;--pri:#eeece6;--onpri:#111315}
   :root:not([data-theme=light]) [style*="--gl"]{--g:var(--gd)}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#111315;--card:#1b1e22;--ink:#eeece6;--mut:#9ba1a8;--line:#2d3137;--acc:#ff5a47;--pri:#eeece6;--onpri:#111315}
@@ -65,9 +65,10 @@ input[type=date],input[type=text],input[type=search],select{font-size:16px;min-h
 .icon-btn{width:44px;height:44px;flex:none;border:0;background:none;border-radius:10px;color:var(--mut);display:grid;place-items:center;cursor:pointer}
 .empty{padding:22px 18px;color:var(--mut);text-align:center;border:1.5px dashed var(--line);border-radius:14px}
 .note{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);background:color-mix(in oklab,var(--acc) 9%,var(--card));border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;font-size:15px;margin-top:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;text-align:center}
-.btn.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
-.btn.red{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--btn);color:#fff;font-weight:600;cursor:pointer;text-align:center;transition:filter .12s}
+.btn:active{filter:brightness(.9)}
+.btn.soft{background:var(--line);background:color-mix(in oklab,var(--acc) 15%,var(--card));color:var(--acc)}
+.btn.warn,.btn.red{background:var(--pri);color:var(--onpri)}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px;flex:none}
 .btn:disabled{opacity:.45;cursor:default}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -91,7 +92,6 @@ nav button[aria-current=page]::before{content:'';position:absolute;top:0;left:28
 .pair .stepper{grid-template-columns:44px minmax(0,1fr) 44px}
 .hint{font-size:14px;color:var(--mut);margin:12px 0 0}.hint.err{color:var(--acc);font-weight:600}
 .actions{display:flex;gap:10px;margin-top:18px}.actions .btn{flex:1;min-height:54px;font-size:17px}
-.linkbtn{background:none;border:0;padding:10px 0 0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:15px;min-height:44px}
 .chiprow{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
 .chip{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
 .chip .mini{width:36px;height:36px;border-radius:50%}
@@ -123,7 +123,7 @@ fieldset{border:0;margin:0;padding:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:10px;max-width:calc(100% - 32px);background:var(--pri);color:var(--onpri);padding:8px 8px 8px 16px;border-radius:12px;font-weight:500;box-shadow:0 8px 28px rgb(0 0 0/.25)}
 .toast.show{display:flex}
-.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:40px;padding:0 10px;cursor:pointer}
+.toast button{background:var(--btn);border:0;color:#fff;font-weight:700;min-height:38px;padding:0 12px;border-radius:10px;cursor:pointer}
 /* Programm */
 .streak{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:14px}
 .fl{width:58px;height:58px;flex:none}
@@ -143,7 +143,8 @@ fieldset{border:0;margin:0;padding:0}
 .tag{position:absolute;top:14px;right:14px;font-size:12px;font-weight:600;background:var(--pri);color:var(--onpri);padding:2px 8px;border-radius:999px}
 .day.ok{background:color-mix(in oklab,var(--acc) 10%,var(--card));border-color:var(--acc)}
 .day.ok .wd{color:var(--acc)}
-.back{background:none;border:0;font-weight:600;color:var(--mut);min-height:44px;padding:0;cursor:pointer;font-size:15px;margin-top:8px}
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--btn);color:#fff;border:0;border-radius:12px;font-weight:600;min-height:44px;padding:0 16px 0 12px;cursor:pointer;font-size:15px;margin-top:10px}
+.back:active{filter:brightness(.9)}
 .ck{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer;color:transparent}
 .ck.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .rowbtn{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;cursor:pointer;min-height:44px}
@@ -189,8 +190,8 @@ fieldset{border:0;margin:0;padding:0}
       </label>
     </div>
     <p class="hint" id="sh-hint"></p>
-    <div class="actions"><button type="button" class="btn" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div>
-    <button type="button" class="linkbtn" data-act="to-hist">Verlauf dieser Übung ansehen</button>
+    <div class="actions"><button type="button" class="btn soft" data-act="close">Abbrechen</button><button class="btn pri">Speichern</button></div>
+    <button type="button" class="btn soft" style="width:100%;margin-top:10px" data-act="to-hist">Verlauf dieser Übung ansehen</button>
   </form>
 </div>
 
@@ -396,13 +397,13 @@ function renderPlanEditor(el){
   const days=sortedDays();
   el.innerHTML=`<button class="back" data-act="edit-done">‹ Fertig</button><h2 style="margin-top:6px">Programm bearbeiten</h2>
   <p class="sub" style="margin-top:-6px">So viele Trainingstage du anlegst, so oft trainierst du pro Woche.</p>
-  ${days.length?`<div class="rows">${days.map(d=>`<div class="row"><span class="num" style="width:44px;text-align:center">${WS[d.wd]||''}</span><span class="txt"><b>${esc(d.name)}</b><span class="sub">${d.items.length} Übungen</span></span><button class="btn sm" data-edday="${esc(d.id)}">Bearbeiten</button><button class="btn sm" data-delday="${esc(d.id)}" data-confirm="Sicher?">Löschen</button></div>`).join('')}</div>`:'<div class="empty">Noch keine Trainingstage.</div>'}
+  ${days.length?`<div class="rows">${days.map(d=>`<div class="row"><span class="num" style="width:44px;text-align:center">${WS[d.wd]||''}</span><span class="txt"><b>${esc(d.name)}</b><span class="sub">${d.items.length} Übungen</span></span><button class="btn sm soft" data-edday="${esc(d.id)}">Bearbeiten</button><button class="btn sm soft" data-delday="${esc(d.id)}" data-confirm="Sicher?">Löschen</button></div>`).join('')}</div>`:'<div class="empty">Noch keine Trainingstage.</div>'}
   <div class="btnrow"><button class="btn pri" data-act="add-day"${days.length>=7?' disabled':''}>+ Trainingstag</button><button class="btn" data-act="reset-plan" data-confirm="Vorschlag wirklich laden? Nochmal tippen">Vorschlag wiederherstellen</button></div>
   <p class="sub">„Vorschlag wiederherstellen“ ersetzt dein Programm durch den 4-Tage-Plan (Oberkörper/Unterkörper). Deine Einträge bleiben erhalten.</p>`}
 
 function exListHTML(){const q=exq.trim().toLowerCase(),d=dayById(planEditDay),inDay=new Set(d.items.map(i=>i.ex));
   const list=db.exercises.filter(x=>!q||x.name.toLowerCase().includes(q)||x.group.toLowerCase().includes(q));
-  return list.length?byGroup(list).map(([g,l])=>`<div class="gh" style="${gv(g)}"><i></i>${esc(g)}</div><div class="rows">${l.map(x=>`<div class="row"><span class="mini" style="${gv(x.group)}">${pic(x.icon)}</span><span class="txt"><b>${esc(x.name)}</b>${x.hidden?'<span class="sub">ausgeblendet</span>':''}</span><button class="btn sm" data-addex="${esc(x.id)}">${inDay.has(x.id)?'Nochmal':'Hinzufügen'}</button></div>`).join('')}</div>`).join(''):'<div class="empty">Keine Übung gefunden – leg sie unter „Übungen“ an.</div>'}
+  return list.length?byGroup(list).map(([g,l])=>`<div class="gh" style="${gv(g)}"><i></i>${esc(g)}</div><div class="rows">${l.map(x=>`<div class="row"><span class="mini" style="${gv(x.group)}">${pic(x.icon)}</span><span class="txt"><b>${esc(x.name)}</b>${x.hidden?'<span class="sub">ausgeblendet</span>':''}</span><button class="btn sm soft" data-addex="${esc(x.id)}">${inDay.has(x.id)?'Nochmal':'Hinzufügen'}</button></div>`).join('')}</div>`).join(''):'<div class="empty">Keine Übung gefunden – leg sie unter „Übungen“ an.</div>'}
 
 function renderDayEditor(el){
   const d=dayById(planEditDay);
@@ -498,7 +499,7 @@ function chart(days,key,fv){
 /* ---------- Übungen & Daten ---------- */
 function renderData(){
   const cnt=id=>db.entries.filter(e=>e.ex===id).length;
-  const rows=l=>`<div class="rows">${l.map(x=>{const n=cnt(x.id);return `<div class="row${x.hidden?' off':''}"><span class="mini" style="${gv(x.group)}">${pic(x.icon)}</span><span class="txt"><b>${esc(x.name)}</b><span class="sub">${esc(x.group)} · ${n} ${n===1?'Eintrag':'Einträge'}</span></span>${x.custom&&!n?`<button class="icon-btn" data-rm="${esc(x.id)}" aria-label="${esc(x.name)} löschen">${TRASH}</button>`:''}<button class="btn sm" data-hide="${esc(x.id)}">${x.hidden?'Einblenden':'Ausblenden'}</button></div>`}).join('')}</div>`;
+  const rows=l=>`<div class="rows">${l.map(x=>{const n=cnt(x.id);return `<div class="row${x.hidden?' off':''}"><span class="mini" style="${gv(x.group)}">${pic(x.icon)}</span><span class="txt"><b>${esc(x.name)}</b><span class="sub">${esc(x.group)} · ${n} ${n===1?'Eintrag':'Einträge'}</span></span>${x.custom&&!n?`<button class="icon-btn" data-rm="${esc(x.id)}" aria-label="${esc(x.name)} löschen">${TRASH}</button>`:''}<button class="btn sm soft" data-hide="${esc(x.id)}">${x.hidden?'Einblenden':'Ausblenden'}</button></div>`}).join('')}</div>`;
   const vis=db.exercises.filter(x=>!x.hidden),hid=db.exercises.filter(x=>x.hidden);
   $('#v-data').innerHTML=`<h2>Im Training</h2><p class="sub">Diese Übungen siehst du im Reiter „Training“. Ausblenden behält den Verlauf.</p>
   ${byGroup(vis).map(([g,l])=>`<div class="gh" style="${gv(g)}"><i></i>${esc(g)}</div>${rows(l)}`).join('')||'<div class="empty">Keine Übungen eingeblendet.</div>'}
@@ -543,8 +544,8 @@ function celebrate(before){const st=streak();
 
 const armed=new WeakMap();
 function confirmTap(t){const now=Date.now();if(now-(armed.get(t)||0)<5000){armed.delete(t);return true}
-  armed.set(t,now);const old=t.innerHTML;t.textContent=t.dataset.confirm||'Sicher? Nochmal tippen';t.classList.add('red');
-  setTimeout(()=>{if(t.isConnected&&armed.has(t)){armed.delete(t);t.innerHTML=old;t.classList.remove('red')}},5000);return false}
+  armed.set(t,now);const old=t.innerHTML;t.textContent=t.dataset.confirm||'Sicher? Nochmal tippen';t.classList.add('warn');
+  setTimeout(()=>{if(t.isConnected&&armed.has(t)){armed.delete(t);t.innerHTML=old;t.classList.remove('warn')}},5000);return false}
 
 document.addEventListener('click',ev=>{
   if(ev.target.id==='scrim'){closeSheet();return}
